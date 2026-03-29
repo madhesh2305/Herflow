@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HerFlow – Smart Daily Productivity Companion</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+/* ============================================================
+   CSS VARIABLES & RESET
+   ============================================================ */
+:root {
+  --green:      #a8d5a2;
+  --green-dark: #6db56a;
+  --lavender:   #c9b8e8;
+  --lavender-dark: #9b7fd4;
+  --pink:       #f4b8c8;
+  --pink-dark:  #e07a9a;
+  --beige:      #f5efe6;
+  --beige-dark: #e8ddd0;
+  --white:      #ffffff;
+  --text:       #3d3d3d;
+  --text-light: #7a7a8c;
+  --card-bg:    rgba(255,255,255,0.72);
+  --sidebar-bg: rgba(255,255,255,0.85);
+  --body-bg:    linear-gradient(135deg,#e8f5e4 0%,#f0ebf8 40%,#fce8ef 100%);
+  --shadow:     0 8px 32px rgba(160,120,180,0.13);
+  --radius:     18px;
+  --transition: 0.3s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"] {
+  --beige:      #1e1b2e;
+  --beige-dark: #2a2640;
+  --white:      #2d2a42;
+  --text:       #e8e0f0;
+  --text-light: #a89cc0;
+  --card-bg:    rgba(45,42,66,0.82);
+  --sidebar-bg: rgba(30,27,46,0.95);
+  --body-bg:    linear-gradient(135deg,#1a2a1a 0%,#1e1b2e 50%,#2a1a22 100%);
+  --shadow:     0 8px 32px rgba(0,0,0,0.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--body-bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition);}
+a{text-decoration:none;color:inherit;}
+button{cursor:pointer;border:none;outline:none;font-family:inherit;}
+input,textarea,select{font-family:inherit;outline:none;}
+ul{list-style:none;}
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--lavender);border-radius:10px;}
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.hidden{display:none!important;}
+.flex{display:flex;}
+.flex-col{flex-direction:column;}
+.items-center{align-items:center;}
+.justify-between{justify-content:space-between;}
+.gap-1{gap:8px;}
+.gap-2{gap:16px;}
+.gap-3{gap:24px;}
+.w-full{width:100%;}
+.text-sm{font-size:.85rem;}
+.text-xs{font-size:.75rem;}
+.bold{font-weight:700;}
+.mt-1{margin-top:8px;}
+.mt-2{margin-top:16px;}
+/* ============================================================
+   GLASS CARD
+   ============================================================ */
+.glass{
+  background:var(--card-bg);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.35);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 22px;border-radius:50px;font-size:.9rem;font-weight:600;
+  transition:all var(--transition);
+}
+.btn-primary{background:linear-gradient(135deg,var(--lavender-dark),var(--pink-dark));color:#fff;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(155,127,212,.4);}
+.btn-green{background:linear-gradient(135deg,var(--green-dark),#4caf50);color:#fff;}
+.btn-green:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(109,181,106,.4);}
+.btn-ghost{background:transparent;border:2px solid var(--lavender);color:var(--text);}
+.btn-ghost:hover{background:var(--lavender);color:#fff;}
+.btn-sm{padding:6px 14px;font-size:.8rem;}
+.btn-icon{padding:8px;border-radius:50%;background:var(--card-bg);color:var(--text);box-shadow:var(--shadow);}
+.btn-icon:hover{background:var(--lavender);color:#fff;}
+/* ============================================================
+   PAGE SYSTEM
+   ============================================================ */
+.page{display:none;width:100%;min-height:100vh;}
+.page.active{display:flex;}
+</style>
+
+<!-- ============================================================
+     LOGIN PAGE STYLES
+     ============================================================ -->
+<style>
+#loginPage{
+  align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#d4edda 0%,#e8d5f5 50%,#fce4ec 100%);
+  position:relative;overflow:hidden;
+}
+[data-theme="dark"] #loginPage{
+  background:linear-gradient(135deg,#1a2a1a 0%,#1e1b2e 50%,#2a1a22 100%);
+}
+.login-bg-shapes span{
+  position:absolute;border-radius:50%;opacity:.18;animation:floatShape 8s ease-in-out infinite;
+}
+.login-bg-shapes span:nth-child(1){width:320px;height:320px;background:var(--lavender);top:-80px;left:-80px;animation-delay:0s;}
+.login-bg-shapes span:nth-child(2){width:200px;height:200px;background:var(--pink);bottom:-60px;right:-40px;animation-delay:2s;}
+.login-bg-shapes span:nth-child(3){width:150px;height:150px;background:var(--green);top:40%;left:10%;animation-delay:4s;}
+.login-bg-shapes span:nth-child(4){width:100px;height:100px;background:var(--pink-dark);top:20%;right:15%;animation-delay:1s;}
+@keyframes floatShape{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-20px) scale(1.05);}}
+.login-card{
+  width:100%;max-width:420px;padding:44px 40px;
+  background:var(--card-bg);backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.4);border-radius:28px;
+  box-shadow:0 20px 60px rgba(160,120,180,.2);
+  animation:slideUp .6s ease;position:relative;z-index:1;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.login-logo{text-align:center;margin-bottom:28px;}
+.login-logo .logo-icon{
+  width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,var(--lavender-dark),var(--pink-dark));
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:1.8rem;color:#fff;margin-bottom:12px;
+  box-shadow:0 8px 24px rgba(155,127,212,.4);
+}
+.login-logo h1{font-size:1.7rem;font-weight:800;background:linear-gradient(135deg,var(--lavender-dark),var(--pink-dark));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.login-logo p{color:var(--text-light);font-size:.88rem;margin-top:4px;}
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-size:.85rem;font-weight:600;color:var(--text-light);margin-bottom:6px;}
+.input-wrap{position:relative;}
+.input-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--lavender-dark);font-size:.9rem;}
+.input-wrap input{
+  width:100%;padding:12px 14px 12px 40px;
+  border:2px solid transparent;border-radius:12px;
+  background:rgba(255,255,255,.6);color:var(--text);font-size:.9rem;
+  transition:all var(--transition);
+}
+[data-theme="dark"] .input-wrap input{background:rgba(255,255,255,.08);}
+.input-wrap input:focus{border-color:var(--lavender-dark);background:rgba(255,255,255,.9);}
+[data-theme="dark"] .input-wrap input:focus{background:rgba(255,255,255,.12);}
+.remember-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+.checkbox-label{display:flex;align-items:center;gap:8px;font-size:.85rem;cursor:pointer;}
+.checkbox-label input[type=checkbox]{accent-color:var(--lavender-dark);width:16px;height:16px;}
+.forgot-link{font-size:.85rem;color:var(--lavender-dark);font-weight:600;}
+.forgot-link:hover{text-decoration:underline;}
+.login-btn{width:100%;padding:13px;font-size:1rem;font-weight:700;border-radius:14px;
+  background:linear-gradient(135deg,var(--lavender-dark),var(--pink-dark));color:#fff;
+  transition:all var(--transition);box-shadow:0 6px 20px rgba(155,127,212,.35);}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(155,127,212,.5);}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text-light);font-size:.8rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(0,0,0,.1);}
+[data-theme="dark"] .divider::before,[data-theme="dark"] .divider::after{background:rgba(255,255,255,.1);}
+.social-btns{display:flex;gap:12px;justify-content:center;}
+.social-btn{
+  flex:1;padding:10px;border-radius:12px;font-size:.85rem;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:rgba(255,255,255,.6);border:1.5px solid rgba(0,0,0,.08);
+  color:var(--text);transition:all var(--transition);
+}
+[data-theme="dark"] .social-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);}
+.social-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+.social-btn.google i{color:#ea4335;}
+.social-btn.apple i{color:var(--text);}
+.signup-link{text-align:center;margin-top:20px;font-size:.85rem;color:var(--text-light);}
+.signup-link a{color:var(--lavender-dark);font-weight:700;}
+.signup-link a:hover{text-decoration:underline;}
+</style>
+
+<!-- ============================================================
+     APP LAYOUT STYLES
+     ============================================================ -->
+<style>
+/* --- App Shell --- */
+#appPage{flex-direction:row;}
+.sidebar{
+  width:240px;min-height:100vh;padding:28px 16px;
+  background:var(--sidebar-bg);backdrop-filter:blur(20px);
+  border-right:1px solid rgba(255,255,255,.3);
+  display:flex;flex-direction:column;gap:6px;
+  position:fixed;top:0;left:0;height:100%;z-index:100;
+  transition:transform var(--transition);
+}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 8px 20px;border-bottom:1px solid rgba(0,0,0,.06);}
+[data-theme="dark"] .sidebar-logo{border-color:rgba(255,255,255,.08);}
+.sidebar-logo .s-icon{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--lavender-dark),var(--pink-dark));display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;}
+.sidebar-logo span{font-weight:800;font-size:1.1rem;background:linear-gradient(135deg,var(--lavender-dark),var(--pink-dark));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;
+  border-radius:14px;font-size:.9rem;font-weight:500;color:var(--text-light);
+  cursor:pointer;transition:all var(--transition);
+}
+.nav-item i{width:20px;text-align:center;font-size:1rem;}
+.nav-item:hover{background:rgba(201,184,232,.25);color:var(--lavender-dark);}
+.nav-item.active{background:linear-gradient(135deg,rgba(201,184,232,.5),rgba(244,184,200,.3));color:var(--lavender-dark);font-weight:700;}
+.sidebar-bottom{margin-top:auto;padding-top:16px;border-top:1px solid rgba(0,0,0,.06);}
+[data-theme="dark"] .sidebar-bottom{border-color:rgba(255,255,255,.08);}
+.dark-toggle{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  border-radius:14px;cursor:pointer;font-size:.85rem;color:var(--text-light);
+  transition:all var(--transition);
+}
+.dark-toggle:hover{background:rgba(201,184,232,.25);}
+.toggle-switch{width:40px;height:22px;background:var(--beige-dark);border-radius:11px;position:relative;transition:background var(--transition);}
+.toggle-switch.on{background:var(--lavender-dark);}
+.toggle-switch::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform var(--transition);}
+.toggle-switch.on::after{transform:translateX(18px);}
+/* --- Main Content --- */
+.main-content{margin-left:240px;flex:1;padding:28px;min-height:100vh;}
+.section{display:none;}
+.section.active{display:block;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+/* --- Top Bar --- */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.topbar-left h2{font-size:1.5rem;font-weight:800;}
+.topbar-left p{color:var(--text-light);font-size:.88rem;margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.notif-btn{position:relative;}
+.notif-dot{position:absolute;top:2px;right:2px;width:8px;height:8px;background:var(--pink-dark);border-radius:50%;border:2px solid var(--white);}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--lavender-dark),var(--pink-dark));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;}
+/* --- Dashboard Cards --- */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-bottom:28px;}
+.stat-card{
+  padding:22px;border-radius:var(--radius);
+  background:var(--card-bg);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.35);box-shadow:var(--shadow);
+  transition:transform var(--transition);
+}
+.stat-card:hover{transform:translateY(-4px);}
+.stat-card .card-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:14px;}
+.stat-card .card-icon.green{background:rgba(168,213,162,.3);color:var(--green-dark);}
+.stat-card .card-icon.lavender{background:rgba(201,184,232,.3);color:var(--lavender-dark);}
+.stat-card .card-icon.pink{background:rgba(244,184,200,.3);color:var(--pink-dark);}
+.stat-card .card-icon.beige{background:rgba(232,221,208,.5);color:#b08060;}
+.stat-card h3{font-size:1.8rem;font-weight:800;margin-bottom:4px;}
+.stat-card p{font-size:.82rem;color:var(--text-light);}
+.stat-card .progress-bar{height:6px;background:rgba(0,0,0,.08);border-radius:3px;margin-top:12px;overflow:hidden;}
+[data-theme="dark"] .stat-card .progress-bar{background:rgba(255,255,255,.1);}
+.stat-card .progress-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+/* --- Quote Banner --- */
+.quote-banner{
+  padding:22px 28px;border-radius:var(--radius);margin-bottom:28px;
+  background:linear-gradient(135deg,rgba(201,184,232,.4),rgba(244,184,200,.3));
+  border:1px solid rgba(255,255,255,.4);box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:16px;
+}
+.quote-banner i{font-size:2rem;color:var(--lavender-dark);opacity:.7;}
+.quote-banner blockquote{font-size:1rem;font-style:italic;color:var(--text);line-height:1.6;}
+.quote-banner cite{display:block;font-size:.8rem;color:var(--text-light);margin-top:6px;font-style:normal;font-weight:600;}
+/* --- Section Title --- */
+.section-title{font-size:1.1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.section-title i{color:var(--lavender-dark);}
+/* --- Mood Tracker --- */
+.mood-row{display:flex;gap:10px;flex-wrap:wrap;}
+.mood-btn{
+  padding:8px 16px;border-radius:50px;font-size:1.1rem;
+  background:var(--card-bg);border:2px solid transparent;
+  transition:all var(--transition);cursor:pointer;
+}
+.mood-btn:hover,.mood-btn.selected{border-color:var(--lavender-dark);background:rgba(201,184,232,.3);transform:scale(1.1);}
+</style>
+
+<!-- ============================================================
+     CALENDAR, TASKS, WELLNESS, NOTES, ECO, PROFILE STYLES
+     ============================================================ -->
+<style>
+/* --- Calendar --- */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.cal-header h3{font-size:1.1rem;font-weight:700;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-day-name{text-align:center;font-size:.75rem;font-weight:700;color:var(--text-light);padding:6px 0;}
+.cal-day{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  border-radius:10px;font-size:.85rem;cursor:pointer;position:relative;
+  transition:all var(--transition);
+}
+.cal-day:hover{background:rgba(201,184,232,.3);}
+.cal-day.today{background:linear-gradient(135deg,var(--lavender-dark),var(--pink-dark));color:#fff;font-weight:700;}
+.cal-day.has-event::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--green-dark);}
+.cal-day.other-month{opacity:.35;}
+.cal-day.selected{background:rgba(201,184,232,.5);font-weight:700;}
+.event-list{margin-top:20px;}
+.event-item{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  border-radius:12px;background:var(--card-bg);border:1px solid rgba(255,255,255,.35);
+  box-shadow:var(--shadow);margin-bottom:10px;transition:all var(--transition);
+}
+.event-item:hover{transform:translateX(4px);}
+.event-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.event-dot.work{background:#7c9ef5;}
+.event-dot.personal{background:var(--pink-dark);}
+.event-dot.health{background:var(--green-dark);}
+.event-item .event-info{flex:1;}
+.event-item .event-title{font-weight:600;font-size:.9rem;}
+.event-item .event-date{font-size:.78rem;color:var(--text-light);}
+.event-actions{display:flex;gap:6px;}
+.event-actions button{background:none;border:none;cursor:pointer;color:var(--text-light);font-size:.85rem;padding:4px;border-radius:6px;transition:all var(--transition);}
+.event-actions button:hover{color:var(--pink-dark);background:rgba(244,184,200,.2);}
+/* --- Add Event Modal --- */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);
+  z-index:1000;display:flex;align-items:center;justify-content:center;
+  animation:fadeIn .2s ease;
+}
+.modal{
+  background:var(--white);border-radius:24px;padding:32px;width:100%;max-width:420px;
+  box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .3s ease;
+}
+.modal h3{font-size:1.2rem;font-weight:700;margin-bottom:20px;}
+.modal .form-group{margin-bottom:14px;}
+.modal .form-group label{display:block;font-size:.82rem;font-weight:600;color:var(--text-light);margin-bottom:5px;}
+.modal .form-group input,
+.modal .form-group select,
+.modal .form-group textarea{
+  width:100%;padding:10px 14px;border-radius:10px;
+  border:2px solid rgba(0,0,0,.08);background:var(--beige);color:var(--text);font-size:.9rem;
+  transition:border-color var(--transition);
+}
+[data-theme="dark"] .modal .form-group input,
+[data-theme="dark"] .modal .form-group select,
+[data-theme="dark"] .modal .form-group textarea{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);}
+.modal .form-group input:focus,
+.modal .form-group select:focus,
+.modal .form-group textarea:focus{border-color:var(--lavender-dark);}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+/* --- Tasks --- */
+.task-filters{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.filter-btn{
+  padding:7px 18px;border-radius:50px;font-size:.82rem;font-weight:600;
+  background:var(--card-bg);border:1.5px solid rgba(0,0,0,.08);color:var(--text-light);
+  cursor:pointer;transition:all var(--transition);
+}
+[data-theme="dark"] .filter-btn{border-color:rgba(255,255,255,.1);}
+.filter-btn.active,.filter-btn:hover{background:linear-gradient(135deg,var(--lavender-dark),var(--pink-dark));color:#fff;border-color:transparent;}
+.add-task-form{
+  display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;
+  padding:16px;border-radius:var(--radius);background:var(--card-bg);
+  border:1px solid rgba(255,255,255,.35);box-shadow:var(--shadow);
+}
+.add-task-form input,.add-task-form select{
+  padding:10px 14px;border-radius:10px;border:2px solid rgba(0,0,0,.08);
+  background:var(--beige);color:var(--text);font-size:.88rem;
+  transition:border-color var(--transition);
+}
+[data-theme="dark"] .add-task-form input,[data-theme="dark"] .add-task-form select{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);}
+.add-task-form input:focus,.add-task-form select:focus{border-color:var(--lavender-dark);}
+.add-task-form input[type=text]{flex:1;min-width:160px;}
+.task-item{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  border-radius:14px;background:var(--card-bg);border:1px solid rgba(255,255,255,.35);
+  box-shadow:var(--shadow);margin-bottom:10px;transition:all var(--transition);
+  cursor:grab;
+}
+.task-item:hover{transform:translateX(4px);}
+.task-item.dragging{opacity:.5;transform:scale(.98);}
+.task-item.completed .task-text{text-decoration:line-through;opacity:.5;}
+.task-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--lavender-dark);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all var(--transition);}
+.task-check.done{background:var(--lavender-dark);border-color:var(--lavender-dark);}
+.task-check.done i{color:#fff;font-size:.7rem;}
+.task-text{flex:1;font-size:.9rem;}
+.priority-badge{padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;}
+.priority-badge.high{background:rgba(224,122,154,.2);color:var(--pink-dark);}
+.priority-badge.medium{background:rgba(201,184,232,.3);color:var(--lavender-dark);}
+.priority-badge.low{background:rgba(168,213,162,.3);color:var(--green-dark);}
+.task-del{background:none;border:none;cursor:pointer;color:var(--text-light);font-size:.85rem;padding:4px;border-radius:6px;transition:all var(--transition);}
+.task-del:hover{color:var(--pink-dark);background:rgba(244,184,200,.2);}
+/* --- Wellness --- */
+.wellness-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;}
+.habit-card{
+  padding:22px;border-radius:var(--radius);background:var(--card-bg);
+  border:1px solid rgba(255,255,255,.35);box-shadow:var(--shadow);
+  transition:transform var(--transition);
+}
+.habit-card:hover{transform:translateY(-4px);}
+.habit-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.habit-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.habit-icon.sleep{background:rgba(201,184,232,.3);color:var(--lavender-dark);}
+.habit-icon.water{background:rgba(168,213,162,.3);color:var(--green-dark);}
+.habit-icon.meditation{background:rgba(244,184,200,.3);color:var(--pink-dark);}
+.habit-icon.exercise{background:rgba(255,220,150,.3);color:#c8860a;}
+.habit-toggle{width:48px;height:26px;background:var(--beige-dark);border-radius:13px;position:relative;cursor:pointer;transition:background var(--transition);}
+.habit-toggle.on{background:var(--green-dark);}
+.habit-toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform var(--transition);box-shadow:0 2px 6px rgba(0,0,0,.2);}
+.habit-toggle.on::after{transform:translateX(22px);}
+.habit-name{font-weight:700;font-size:.95rem;margin-bottom:4px;}
+.habit-sub{font-size:.8rem;color:var(--text-light);margin-bottom:14px;}
+.circular-progress{position:relative;width:70px;height:70px;margin:0 auto;}
+.circular-progress svg{transform:rotate(-90deg);}
+.circular-progress .bg-circle{fill:none;stroke:rgba(0,0,0,.08);stroke-width:6;}
+[data-theme="dark"] .circular-progress .bg-circle{stroke:rgba(255,255,255,.1);}
+.circular-progress .prog-circle{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .8s ease;}
+.circular-progress .pct-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;}
+.habit-steps{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap;}
+.habit-step{width:28px;height:28px;border-radius:8px;background:var(--beige-dark);display:flex;align-items:center;justify-content:center;font-size:.7rem;cursor:pointer;transition:all var(--transition);}
+.habit-step.done{background:var(--green-dark);color:#fff;}
+/* --- Notes --- */
+.notes-layout{display:grid;grid-template-columns:260px 1fr;gap:20px;min-height:500px;}
+.notes-list{display:flex;flex-direction:column;gap:10px;}
+.note-item{
+  padding:14px 16px;border-radius:14px;background:var(--card-bg);
+  border:1px solid rgba(255,255,255,.35);box-shadow:var(--shadow);
+  cursor:pointer;transition:all var(--transition);
+}
+.note-item:hover,.note-item.active{border-color:var(--lavender-dark);background:rgba(201,184,232,.2);}
+.note-item h4{font-size:.9rem;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.note-item p{font-size:.78rem;color:var(--text-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.note-item .note-date{font-size:.72rem;color:var(--text-light);margin-top:6px;}
+.note-editor{
+  padding:24px;border-radius:var(--radius);background:var(--card-bg);
+  border:1px solid rgba(255,255,255,.35);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:14px;
+}
+.note-editor input[type=text]{
+  font-size:1.2rem;font-weight:700;border:none;background:transparent;
+  color:var(--text);border-bottom:2px solid rgba(0,0,0,.08);padding-bottom:10px;
+}
+[data-theme="dark"] .note-editor input[type=text]{border-color:rgba(255,255,255,.1);}
+.note-editor input[type=text]:focus{border-color:var(--lavender-dark);}
+.note-editor textarea{
+  flex:1;min-height:320px;border:none;background:transparent;
+  color:var(--text);font-size:.95rem;line-height:1.8;resize:none;
+}
+.note-editor-actions{display:flex;gap:10px;justify-content:flex-end;}
+/* --- Eco --- */
+.eco-score-card{
+  padding:32px;border-radius:var(--radius);
+  background:linear-gradient(135deg,rgba(168,213,162,.4),rgba(168,213,162,.15));
+  border:1px solid rgba(168,213,162,.5);box-shadow:var(--shadow);
+  text-align:center;margin-bottom:24px;
+}
+.eco-score-num{font-size:4rem;font-weight:900;color:var(--green-dark);line-height:1;}
+.eco-score-label{font-size:.9rem;color:var(--text-light);margin-top:6px;}
+.eco-score-bar{height:12px;background:rgba(0,0,0,.08);border-radius:6px;margin:16px auto;max-width:300px;overflow:hidden;}
+[data-theme="dark"] .eco-score-bar{background:rgba(255,255,255,.1);}
+.eco-score-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--green-dark),#4caf50);transition:width 1s ease;}
+.eco-actions-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:24px;}
+.eco-action{
+  padding:16px;border-radius:14px;background:var(--card-bg);
+  border:1px solid rgba(255,255,255,.35);box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:12px;cursor:pointer;
+  transition:all var(--transition);
+}
+.eco-action:hover{transform:translateY(-2px);}
+.eco-action.done{background:rgba(168,213,162,.25);border-color:var(--green-dark);}
+.eco-action i{font-size:1.3rem;color:var(--green-dark);}
+.eco-action .eco-action-text{font-size:.88rem;font-weight:600;}
+.eco-tips{padding:20px;border-radius:var(--radius);background:var(--card-bg);border:1px solid rgba(255,255,255,.35);box-shadow:var(--shadow);}
+.eco-tip{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.05);}
+[data-theme="dark"] .eco-tip{border-color:rgba(255,255,255,.06);}
+.eco-tip:last-child{border-bottom:none;}
+.eco-tip i{color:var(--green-dark);margin-top:2px;}
+.eco-tip p{font-size:.88rem;line-height:1.5;}
+/* --- Profile --- */
+.profile-card{
+  padding:32px;border-radius:var(--radius);background:var(--card-bg);
+  border:1px solid rgba(255,255,255,.35);box-shadow:var(--shadow);
+  max-width:520px;
+}
+.profile-avatar-wrap{text-align:center;margin-bottom:24px;}
+.profile-avatar{
+  width:90px;height:90px;border-radius:50%;
+  background:linear-gradient(135deg,var(--lavender-dark),var(--pink-dark));
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:2.2rem;color:#fff;font-weight:700;
+  box-shadow:0 8px 24px rgba(155,127,212,.4);
+}
+.profile-name{font-size:1.3rem;font-weight:800;margin-top:12px;}
+.profile-email{font-size:.85rem;color:var(--text-light);}
+.profile-form .form-group{margin-bottom:14px;}
+.profile-form label{display:block;font-size:.82rem;font-weight:600;color:var(--text-light);margin-bottom:5px;}
+.profile-form input{
+  width:100%;padding:10px 14px;border-radius:10px;
+  border:2px solid rgba(0,0,0,.08);background:var(--beige);color:var(--text);font-size:.9rem;
+  transition:border-color var(--transition);
+}
+[data-theme="dark"] .profile-form input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);}
+.profile-form input:focus{border-color:var(--lavender-dark);}
+.theme-swatches{display:flex;gap:10px;margin-top:8px;}
+.theme-swatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all var(--transition);}
+.theme-swatch.active,.theme-swatch:hover{border-color:var(--text);transform:scale(1.15);}
+/* --- Notification Toast --- */
+.toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+.toast{
+  padding:14px 20px;border-radius:14px;background:var(--white);
+  box-shadow:0 8px 32px rgba(0,0,0,.15);border-left:4px solid var(--lavender-dark);
+  display:flex;align-items:center;gap:12px;font-size:.88rem;font-weight:500;
+  animation:slideInRight .3s ease;min-width:260px;max-width:340px;
+}
+.toast.success{border-color:var(--green-dark);}
+.toast.warning{border-color:#f0a500;}
+@keyframes slideInRight{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+@keyframes slideOutRight{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(40px);}}
+.toast.removing{animation:slideOutRight .3s ease forwards;}
+/* --- Responsive --- */
+.hamburger{display:none;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text);}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99;}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay.show{display:block;}
+  .main-content{margin-left:0;padding:16px;}
+  .hamburger{display:block;}
+  .cards-grid{grid-template-columns:repeat(2,1fr);}
+  .notes-layout{grid-template-columns:1fr;}
+  .wellness-grid{grid-template-columns:repeat(2,1fr);}
+  .eco-actions-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:480px){
+  .cards-grid{grid-template-columns:1fr;}
+  .wellness-grid{grid-template-columns:1fr;}
+  .eco-actions-grid{grid-template-columns:1fr;}
+  .login-card{padding:28px 20px;}
+}
+</style>
+
+<!-- ============================================================
+     HTML BODY
+     ============================================================ -->
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============================================================
+     LOGIN PAGE
+     ============================================================ -->
+<div id="loginPage" class="page active">
+  <div class="login-bg-shapes">
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon"><i class="fa-solid fa-leaf"></i></div>
+      <h1>HerFlow</h1>
+      <p>Your smart daily companion</p>
+    </div>
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+      </div>
+      <div class="remember-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="rememberMe" />
+          Remember me
+        </label>
+        <a href="#" class="forgot-link">Forgot password?</a>
+      </div>
+      <button type="submit" class="login-btn">Sign In <i class="fa-solid fa-arrow-right"></i></button>
+    </form>
+    <div class="divider">or continue with</div>
+    <div class="social-btns">
+      <button class="social-btn google" onclick="socialLogin('Google')">
+        <i class="fa-brands fa-google"></i> Google
+      </button>
+      <button class="social-btn apple" onclick="socialLogin('Apple')">
+        <i class="fa-brands fa-apple"></i> Apple
+      </button>
+    </div>
+    <div class="signup-link">
+      Don't have an account? <a href="#" onclick="showToast('Sign up coming soon!','info')">Sign up</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     APP PAGE
+     ============================================================ -->
+<div id="appPage" class="page">
+
+  <!-- Sidebar Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="s-icon"><i class="fa-solid fa-leaf"></i></div>
+      <span>HerFlow</span>
+    </div>
+    <div class="nav-item active" onclick="showSection('dashboard',this)">
+      <i class="fa-solid fa-house"></i> Dashboard
+    </div>
+    <div class="nav-item" onclick="showSection('calendar',this)">
+      <i class="fa-solid fa-calendar-days"></i> Calendar
+    </div>
+    <div class="nav-item" onclick="showSection('tasks',this)">
+      <i class="fa-solid fa-list-check"></i> Tasks
+    </div>
+    <div class="nav-item" onclick="showSection('wellness',this)">
+      <i class="fa-solid fa-heart-pulse"></i> Wellness
+    </div>
+    <div class="nav-item" onclick="showSection('notes',this)">
+      <i class="fa-solid fa-book-open"></i> Journal
+    </div>
+    <div class="nav-item" onclick="showSection('eco',this)">
+      <i class="fa-solid fa-seedling"></i> Eco Score
+    </div>
+    <div class="nav-item" onclick="showSection('profile',this)">
+      <i class="fa-solid fa-user"></i> Profile
+    </div>
+    <div class="sidebar-bottom">
+      <div class="dark-toggle" onclick="toggleDark()">
+        <i class="fa-solid fa-moon"></i>
+        <span>Dark Mode</span>
+        <div class="toggle-switch" id="darkToggle"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="hamburger" onclick="openSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div class="topbar-left">
+          <h2 id="sectionTitle">Dashboard</h2>
+          <p id="todayDate"></p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-icon notif-btn" onclick="showNotifPanel()">
+          <i class="fa-solid fa-bell"></i>
+          <span class="notif-dot"></span>
+        </button>
+        <div class="avatar" id="userAvatar" onclick="showSection('profile',null)">H</div>
+      </div>
+    </div>
+
+    <!-- ---- DASHBOARD ---- -->
+    <div class="section active" id="sec-dashboard">
+      <div class="quote-banner" id="quoteBanner">
+        <i class="fa-solid fa-quote-left"></i>
+        <div>
+          <blockquote id="quoteText">Loading...</blockquote>
+          <cite id="quoteAuthor"></cite>
+        </div>
+      </div>
+      <div class="cards-grid">
+        <div class="stat-card">
+          <div class="card-icon lavender"><i class="fa-solid fa-list-check"></i></div>
+          <h3 id="dashTasksDone">0</h3>
+          <p>Tasks Completed Today</p>
+          <div class="progress-bar"><div class="progress-fill" id="dashTasksBar" style="width:0%;background:linear-gradient(90deg,var(--lavender-dark),var(--pink-dark));"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="card-icon pink"><i class="fa-solid fa-face-smile"></i></div>
+          <h3 id="dashMood">–</h3>
+          <p>Today's Mood</p>
+          <div class="mood-row mt-1" id="dashMoodRow"></div>
+        </div>
+        <div class="stat-card">
+          <div class="card-icon green"><i class="fa-solid fa-droplet"></i></div>
+          <h3 id="dashWater">0/8</h3>
+          <p>Water Glasses</p>
+          <div class="progress-bar"><div class="progress-fill" id="dashWaterBar" style="width:0%;background:linear-gradient(90deg,var(--green-dark),#4caf50);"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="card-icon beige"><i class="fa-solid fa-spa"></i></div>
+          <h3 id="dashSelfCare">0%</h3>
+          <p>Self-Care Score</p>
+          <div class="progress-bar"><div class="progress-fill" id="dashSelfCareBar" style="width:0%;background:linear-gradient(90deg,#c8860a,#f0c040);"></div></div>
+        </div>
+      </div>
+      <div class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent Tasks</div>
+      <div id="dashRecentTasks"></div>
+    </div>
+
+    <!-- ---- CALENDAR ---- -->
+    <div class="section" id="sec-calendar">
+      <div class="glass" style="padding:24px;margin-bottom:20px;">
+        <div class="cal-header">
+          <button class="btn-icon" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+          <h3 id="calMonthYear"></h3>
+          <button class="btn-icon" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-calendar-check"></i> Events</div>
+        <button class="btn btn-primary btn-sm" onclick="openEventModal()"><i class="fa-solid fa-plus"></i> Add Event</button>
+      </div>
+      <div id="eventList"></div>
+    </div>
+
+    <!-- ---- TASKS ---- -->
+    <div class="section" id="sec-tasks">
+      <div class="add-task-form">
+        <input type="text" id="taskInput" placeholder="Add a new task..." onkeydown="if(event.key==='Enter')addTask()" />
+        <select id="taskPriority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+        <input type="date" id="taskDate" />
+        <button class="btn btn-primary btn-sm" onclick="addTask()"><i class="fa-solid fa-plus"></i> Add</button>
+      </div>
+      <div class="task-filters">
+        <button class="filter-btn active" onclick="filterTasks('all',this)">All</button>
+        <button class="filter-btn" onclick="filterTasks('today',this)">Today</button>
+        <button class="filter-btn" onclick="filterTasks('upcoming',this)">Upcoming</button>
+        <button class="filter-btn" onclick="filterTasks('completed',this)">Completed</button>
+      </div>
+      <div id="taskList"></div>
+    </div>
+
+    <!-- ---- WELLNESS ---- -->
+    <div class="section" id="sec-wellness">
+      <div class="wellness-grid" id="wellnessGrid"></div>
+    </div>
+
+    <!-- ---- NOTES ---- -->
+    <div class="section" id="sec-notes">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+        <button class="btn btn-primary btn-sm" onclick="newNote()"><i class="fa-solid fa-plus"></i> New Note</button>
+      </div>
+      <div class="notes-layout">
+        <div class="notes-list" id="notesList"></div>
+        <div class="note-editor glass">
+          <input type="text" id="noteTitle" placeholder="Note title..." />
+          <textarea id="noteBody" placeholder="Write your thoughts here..."></textarea>
+          <div class="note-editor-actions">
+            <button class="btn btn-ghost btn-sm" onclick="deleteNote()"><i class="fa-solid fa-trash"></i> Delete</button>
+            <button class="btn btn-primary btn-sm" onclick="saveNote()"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---- ECO ---- -->
+    <div class="section" id="sec-eco">
+      <div class="eco-score-card">
+        <div class="eco-score-num" id="ecoScoreNum">0</div>
+        <div class="eco-score-label">Green Score</div>
+        <div class="eco-score-bar"><div class="eco-score-fill" id="ecoScoreFill" style="width:0%"></div></div>
+        <p style="font-size:.85rem;color:var(--text-light);">Complete eco-friendly actions to raise your score</p>
+      </div>
+      <div class="section-title"><i class="fa-solid fa-leaf"></i> Today's Eco Actions</div>
+      <div class="eco-actions-grid" id="ecoActionsGrid"></div>
+      <div class="section-title mt-2"><i class="fa-solid fa-lightbulb"></i> Eco Tips</div>
+      <div class="eco-tips" id="ecoTips"></div>
+    </div>
+
+    <!-- ---- PROFILE ---- -->
+    <div class="section" id="sec-profile">
+      <div class="profile-card glass">
+        <div class="profile-avatar-wrap">
+          <div class="profile-avatar" id="profileAvatar">H</div>
+          <div class="profile-name" id="profileName">Her Name</div>
+          <div class="profile-email" id="profileEmail">her@email.com</div>
+        </div>
+        <div class="profile-form">
+          <div class="form-group">
+            <label>Display Name</label>
+            <input type="text" id="profileNameInput" placeholder="Your name" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="profileEmailInput" placeholder="your@email.com" />
+          </div>
+          <div class="form-group">
+            <label>Theme Color</label>
+            <div class="theme-swatches" id="themeSwatches"></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:20px;">
+            <button class="btn btn-primary" onclick="saveProfile()"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button class="btn btn-ghost" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Event Modal -->
+<div class="modal-overlay hidden" id="eventModal">
+  <div class="modal">
+    <h3 id="eventModalTitle">Add Event</h3>
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="evTitle" placeholder="Event title" />
+    </div>
+    <div class="form-group">
+      <label>Date</label>
+      <input type="date" id="evDate" />
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="evCategory">
+        <option value="work">Work</option>
+        <option value="personal">Personal</option>
+        <option value="health">Health</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea id="evNotes" rows="3" placeholder="Optional notes..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeEventModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+</body>
+
+<script>
+/* ============================================================
+   DATA & STATE
+   ============================================================ */
+let state = {
+  user: { name: 'Her', email: 'her@email.com', theme: 'lavender' },
+  tasks: [],
+  events: [],
+  notes: [],
+  wellness: {
+    sleep: { done: false, steps: 0, target: 8 },
+    water: { done: false, steps: 0, target: 8 },
+    meditation: { done: false, steps: 0, target: 20 },
+    exercise: { done: false, steps: 0, target: 5 }
+  },
+  eco: { actions: {} },
+  mood: '',
+  calMonth: new Date().getMonth(),
+  calYear: new Date().getFullYear(),
+  activeNote: null,
+  taskFilter: 'all',
+  editingEventId: null,
+  dark: false
+};
+
+/* ============================================================
+   PERSISTENCE
+   ============================================================ */
+function save() {
+  localStorage.setItem('herflow_state', JSON.stringify(state));
+}
+function load() {
+  const raw = localStorage.getItem('herflow_state');
+  if (raw) {
+    try {
+      const saved = JSON.parse(raw);
+      // Merge carefully to keep structure
+      state.user = saved.user || state.user;
+      state.tasks = saved.tasks || [];
+      state.events = saved.events || [];
+      state.notes = saved.notes || [];
+      state.wellness = saved.wellness || state.wellness;
+      state.eco = saved.eco || state.eco;
+      state.mood = saved.mood || '';
+      state.dark = saved.dark || false;
+    } catch(e) {}
+  }
+}
+
+/* ============================================================
+   QUOTES
+   ============================================================ */
+const quotes = [
+  { text: "She believed she could, so she did.", author: "R.S. Grey" },
+  { text: "A woman is like a tea bag — you never know how strong she is until she gets in hot water.", author: "Eleanor Roosevelt" },
+  { text: "The most courageous act is still to think for yourself. Aloud.", author: "Coco Chanel" },
+  { text: "I am not afraid of storms, for I am learning how to sail my ship.", author: "Louisa May Alcott" },
+  { text: "Well-behaved women seldom make history.", author: "Laurel Thatcher Ulrich" },
+  { text: "You are more powerful than you know; you are beautiful just as you are.", author: "Melissa Etheridge" },
+  { text: "Owning our story and loving ourselves through that process is the bravest thing we'll ever do.", author: "Brené Brown" }
+];
+
+function loadQuote() {
+  const q = quotes[Math.floor(Math.random() * quotes.length)];
+  document.getElementById('quoteText').textContent = `"${q.text}"`;
+  document.getElementById('quoteAuthor').textContent = `— ${q.author}`;
+}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value;
+  const name = email.split('@')[0];
+  // Capitalize first letter
+  state.user.name = name.charAt(0).toUpperCase() + name.slice(1);
+  state.user.email = email;
+  const remember = document.getElementById('rememberMe').checked;
+  if (remember) save();
+  showApp();
+}
+
+function socialLogin(provider) {
+  state.user.name = 'HerFlow User';
+  state.user.email = `user@${provider.toLowerCase()}.com`;
+  showApp();
+}
+
+function showApp() {
+  document.getElementById('loginPage').classList.remove('active');
+  document.getElementById('appPage').classList.add('active');
+  initApp();
+}
+
+function logout() {
+  document.getElementById('appPage').classList.remove('active');
+  document.getElementById('loginPage').classList.add('active');
+  showToast('Logged out. See you soon! 🌿', 'info');
+}
+
+/* ============================================================
+   APP INIT
+   ============================================================ */
+function initApp() {
+  load();
+  applyDark();
+  updateUserUI();
+  setTodayDate();
+  loadQuote();
+  renderDashboard();
+  renderCalendar();
+  renderTasks();
+  renderWellness();
+  renderNotes();
+  renderEco();
+  renderProfile();
+  // Simulate a notification after 3s
+  setTimeout(() => showToast('🌿 Reminder: Drink a glass of water!', 'success'), 3000);
+}
+
+function setTodayDate() {
+  const d = new Date();
+  document.getElementById('todayDate').textContent = d.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+
+function updateUserUI() {
+  const initial = (state.user.name || 'H').charAt(0).toUpperCase();
+  document.getElementById('userAvatar').textContent = initial;
+  document.getElementById('profileAvatar').textContent = initial;
+  document.getElementById('profileName').textContent = state.user.name;
+  document.getElementById('profileEmail').textContent = state.user.email;
+  document.getElementById('profileNameInput').value = state.user.name;
+  document.getElementById('profileEmailInput').value = state.user.email;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+const sectionTitles = {
+  dashboard: 'Dashboard', calendar: 'Smart Calendar',
+  tasks: 'Task Manager', wellness: 'Wellness Tracker',
+  notes: 'Journal', eco: 'Eco Score', profile: 'Profile'
+};
+
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('sectionTitle').textContent = sectionTitles[id] || id;
+  closeSidebar();
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'eco') renderEco();
+}
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+function toggleDark() {
+  state.dark = !state.dark;
+  applyDark();
+  save();
+}
+function applyDark() {
+  document.documentElement.setAttribute('data-theme', state.dark ? 'dark' : 'light');
+  const t = document.getElementById('darkToggle');
+  if (t) t.classList.toggle('on', state.dark);
+}
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+function showToast(msg, type = 'info') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icon = type === 'success' ? 'fa-circle-check' : type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-info';
+  t.innerHTML = `<i class="fa-solid ${icon}" style="color:${type==='success'?'var(--green-dark)':type==='warning'?'#f0a500':'var(--lavender-dark)'}"></i> ${msg}`;
+  c.appendChild(t);
+  setTimeout(() => { t.classList.add('removing'); setTimeout(() => t.remove(), 300); }, 3500);
+}
+
+function showNotifPanel() {
+  showToast('📅 You have 2 upcoming events this week', 'info');
+  showToast('✅ 3 tasks due today', 'warning');
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard() {
+  const today = todayStr();
+  const todayTasks = state.tasks.filter(t => t.date === today);
+  const done = todayTasks.filter(t => t.completed).length;
+  const total = todayTasks.length || 1;
+  document.getElementById('dashTasksDone').textContent = done;
+  document.getElementById('dashTasksBar').style.width = Math.round((done/total)*100) + '%';
+
+  // Mood
+  document.getElementById('dashMood').textContent = state.mood || '–';
+  const moodRow = document.getElementById('dashMoodRow');
+  const moods = ['😊','😌','😐','😔','😤'];
+  moodRow.innerHTML = moods.map(m =>
+    `<button class="mood-btn ${state.mood===m?'selected':''}" onclick="setMood('${m}')">${m}</button>`
+  ).join('');
+
+  // Water
+  const w = state.wellness.water.steps;
+  document.getElementById('dashWater').textContent = `${w}/8`;
+  document.getElementById('dashWaterBar').style.width = Math.round((w/8)*100) + '%';
+
+  // Self-care
+  const habits = Object.values(state.wellness);
+  const donePct = Math.round((habits.filter(h => h.done).length / habits.length) * 100);
+  document.getElementById('dashSelfCare').textContent = donePct + '%';
+  document.getElementById('dashSelfCareBar').style.width = donePct + '%';
+
+  // Recent tasks
+  const recent = state.tasks.slice(-5).reverse();
+  const el = document.getElementById('dashRecentTasks');
+  if (!recent.length) { el.innerHTML = '<p style="color:var(--text-light);font-size:.88rem;">No tasks yet. Add some in the Task Manager!</p>'; return; }
+  el.innerHTML = recent.map(t => `
+    <div class="task-item" style="margin-bottom:10px;">
+      <div class="task-check ${t.completed?'done':''}" onclick="toggleTask('${t.id}')">
+        ${t.completed ? '<i class="fa-solid fa-check"></i>' : ''}
+      </div>
+      <span class="task-text ${t.completed?'completed':''}">${t.text}</span>
+      <span class="priority-badge ${t.priority}">${t.priority}</span>
+    </div>
+  `).join('');
+}
+
+function setMood(m) {
+  state.mood = m;
+  save();
+  renderDashboard();
+  showToast(`Mood set to ${m}`, 'success');
+}
+
+/* ============================================================
+   CALENDAR
+   ============================================================ */
+function renderCalendar() {
+  const { calMonth, calYear } = state;
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonthYear').textContent = `${months[calMonth]} ${calYear}`;
+
+  const grid = document.getElementById('calGrid');
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = days.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const prevDays = new Date(calYear, calMonth, 0).getDate();
+  const today = new Date();
+
+  // Prev month padding
+  for (let i = first - 1; i >= 0; i--) {
+    html += `<div class="cal-day other-month">${prevDays - i}</div>`;
+  }
+  // Current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = d === today.getDate() && calMonth === today.getMonth() && calYear === today.getFullYear();
+    const hasEv = state.events.some(e => e.date === dateStr);
+    html += `<div class="cal-day ${isToday?'today':''} ${hasEv?'has-event':''}" onclick="selectCalDay('${dateStr}')">${d}</div>`;
+  }
+  // Next month padding
+  const total = first + daysInMonth;
+  const remaining = total % 7 === 0 ? 0 : 7 - (total % 7);
+  for (let i = 1; i <= remaining; i++) {
+    html += `<div class="cal-day other-month">${i}</div>`;
+  }
+  grid.innerHTML = html;
+  renderEvents();
+}
+
+function changeMonth(dir) {
+  state.calMonth += dir;
+  if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+  if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+  renderCalendar();
+}
+
+function selectCalDay(dateStr) {
+  document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected'));
+  event.target.classList.add('selected');
+  document.getElementById('evDate').value = dateStr;
+}
+
+function renderEvents() {
+  const el = document.getElementById('eventList');
+  if (!state.events.length) {
+    el.innerHTML = '<p style="color:var(--text-light);font-size:.88rem;">No events yet. Click "Add Event" to get started.</p>';
+    return;
+  }
+  const sorted = [...state.events].sort((a,b) => a.date.localeCompare(b.date));
+  el.innerHTML = sorted.map(ev => `
+    <div class="event-item">
+      <div class="event-dot ${ev.category}"></div>
+      <div class="event-info">
+        <div class="event-title">${ev.title}</div>
+        <div class="event-date">${formatDate(ev.date)} · ${ev.category}</div>
+      </div>
+      <div class="event-actions">
+        <button onclick="editEvent('${ev.id}')"><i class="fa-solid fa-pen"></i></button>
+        <button onclick="deleteEvent('${ev.id}')"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openEventModal(id) {
+  state.editingEventId = id || null;
+  document.getElementById('eventModalTitle').textContent = id ? 'Edit Event' : 'Add Event';
+  if (!id) {
+    document.getElementById('evTitle').value = '';
+    document.getElementById('evNotes').value = '';
+    document.getElementById('evCategory').value = 'work';
+  }
+  document.getElementById('eventModal').classList.remove('hidden');
+}
+
+function closeEventModal() {
+  document.getElementById('eventModal').classList.add('hidden');
+  state.editingEventId = null;
+}
+
+function saveEvent() {
+  const title = document.getElementById('evTitle').value.trim();
+  const date = document.getElementById('evDate').value;
+  const category = document.getElementById('evCategory').value;
+  const notes = document.getElementById('evNotes').value.trim();
+  if (!title || !date) { showToast('Please fill in title and date', 'warning'); return; }
+  if (state.editingEventId) {
+    const ev = state.events.find(e => e.id === state.editingEventId);
+    if (ev) { ev.title = title; ev.date = date; ev.category = category; ev.notes = notes; }
+  } else {
+    state.events.push({ id: uid(), title, date, category, notes });
+  }
+  save(); closeEventModal(); renderCalendar();
+  showToast('Event saved! 📅', 'success');
+}
+
+function editEvent(id) {
+  const ev = state.events.find(e => e.id === id);
+  if (!ev) return;
+  document.getElementById('evTitle').value = ev.title;
+  document.getElementById('evDate').value = ev.date;
+  document.getElementById('evCategory').value = ev.category;
+  document.getElementById('evNotes').value = ev.notes || '';
+  openEventModal(id);
+}
+
+function deleteEvent(id) {
+  state.events = state.events.filter(e => e.id !== id);
+  save(); renderCalendar();
+  showToast('Event deleted', 'info');
+}
+</script>
+
+<script>
+/* ============================================================
+   TASKS
+   ============================================================ */
+function addTask() {
+  const text = document.getElementById('taskInput').value.trim();
+  const priority = document.getElementById('taskPriority').value;
+  const date = document.getElementById('taskDate').value || todayStr();
+  if (!text) { showToast('Please enter a task', 'warning'); return; }
+  state.tasks.push({ id: uid(), text, priority, date, completed: false, createdAt: Date.now() });
+  document.getElementById('taskInput').value = '';
+  save(); renderTasks(); renderDashboard();
+  showToast('Task added! ✅', 'success');
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(t => t.id === id);
+  if (t) { t.completed = !t.completed; save(); renderTasks(); renderDashboard(); }
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  save(); renderTasks(); renderDashboard();
+  showToast('Task removed', 'info');
+}
+
+function filterTasks(f, el) {
+  state.taskFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderTasks();
+}
+
+function renderTasks() {
+  const today = todayStr();
+  let tasks = [...state.tasks];
+  if (state.taskFilter === 'today') tasks = tasks.filter(t => t.date === today);
+  else if (state.taskFilter === 'upcoming') tasks = tasks.filter(t => t.date > today && !t.completed);
+  else if (state.taskFilter === 'completed') tasks = tasks.filter(t => t.completed);
+
+  const el = document.getElementById('taskList');
+  if (!tasks.length) {
+    el.innerHTML = '<p style="color:var(--text-light);font-size:.88rem;padding:16px 0;">No tasks here. You\'re all caught up! 🌸</p>';
+    return;
+  }
+  el.innerHTML = tasks.map(t => `
+    <div class="task-item ${t.completed?'completed':''}" draggable="true" id="task-${t.id}"
+         ondragstart="dragStart(event,'${t.id}')" ondragover="dragOver(event)" ondrop="dragDrop(event,'${t.id}')">
+      <div class="task-check ${t.completed?'done':''}" onclick="toggleTask('${t.id}')">
+        ${t.completed ? '<i class="fa-solid fa-check"></i>' : ''}
+      </div>
+      <span class="task-text">${t.text}</span>
+      <span class="priority-badge ${t.priority}">${t.priority}</span>
+      <span style="font-size:.75rem;color:var(--text-light);">${formatDate(t.date)}</span>
+      <button class="task-del" onclick="deleteTask('${t.id}')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  `).join('');
+}
+
+/* Drag & Drop */
+let dragId = null;
+function dragStart(e, id) { dragId = id; e.target.classList.add('dragging'); }
+function dragOver(e) { e.preventDefault(); }
+function dragDrop(e, targetId) {
+  e.preventDefault();
+  if (!dragId || dragId === targetId) return;
+  const fromIdx = state.tasks.findIndex(t => t.id === dragId);
+  const toIdx = state.tasks.findIndex(t => t.id === targetId);
+  const [moved] = state.tasks.splice(fromIdx, 1);
+  state.tasks.splice(toIdx, 0, moved);
+  dragId = null;
+  document.querySelectorAll('.task-item').forEach(el => el.classList.remove('dragging'));
+  save(); renderTasks();
+}
+
+/* ============================================================
+   WELLNESS
+   ============================================================ */
+const habitConfig = {
+  sleep:      { label: 'Sleep', sub: 'Hours of sleep', icon: 'fa-moon', color: 'sleep', unit: 'hrs', target: 8 },
+  water:      { label: 'Water', sub: 'Glasses of water', icon: 'fa-droplet', color: 'water', unit: 'glasses', target: 8 },
+  meditation: { label: 'Meditation', sub: 'Minutes of calm', icon: 'fa-spa', color: 'meditation', unit: 'min', target: 20 },
+  exercise:   { label: 'Exercise', sub: 'Workout sessions', icon: 'fa-dumbbell', color: 'exercise', unit: 'sessions', target: 5 }
+};
+
+function renderWellness() {
+  const grid = document.getElementById('wellnessGrid');
+  grid.innerHTML = Object.entries(habitConfig).map(([key, cfg]) => {
+    const h = state.wellness[key];
+    const pct = Math.round((h.steps / cfg.target) * 100);
+    const r = 30; const circ = 2 * Math.PI * r;
+    const offset = circ - (pct / 100) * circ;
+    const colors = { sleep: '#9b7fd4', water: '#6db56a', meditation: '#e07a9a', exercise: '#c8860a' };
+    const stepsHtml = Array.from({length: cfg.target}, (_,i) =>
+      `<div class="habit-step ${i < h.steps ? 'done' : ''}" onclick="setHabitStep('${key}',${i+1})">${i+1}</div>`
+    ).join('');
+    return `
+      <div class="habit-card">
+        <div class="habit-header">
+          <div class="habit-icon ${cfg.color}"><i class="fa-solid ${cfg.icon}"></i></div>
+          <div class="habit-toggle ${h.done?'on':''}" onclick="toggleHabit('${key}')"></div>
+        </div>
+        <div class="habit-name">${cfg.label}</div>
+        <div class="habit-sub">${cfg.sub}</div>
+        <div class="circular-progress">
+          <svg width="70" height="70" viewBox="0 0 70 70">
+            <circle class="bg-circle" cx="35" cy="35" r="${r}"/>
+            <circle class="prog-circle" cx="35" cy="35" r="${r}"
+              stroke="${colors[key]}"
+              stroke-dasharray="${circ}"
+              stroke-dashoffset="${offset}"/>
+          </svg>
+          <div class="pct-text">${pct}%</div>
+        </div>
+        <div class="habit-steps">${stepsHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleHabit(key) {
+  state.wellness[key].done = !state.wellness[key].done;
+  save(); renderWellness(); renderDashboard();
+  showToast(state.wellness[key].done ? `${habitConfig[key].label} marked done! 🌿` : `${habitConfig[key].label} unmarked`, 'success');
+}
+
+function setHabitStep(key, step) {
+  state.wellness[key].steps = step;
+  if (step >= habitConfig[key].target) state.wellness[key].done = true;
+  save(); renderWellness(); renderDashboard();
+}
+
+/* ============================================================
+   NOTES / JOURNAL
+   ============================================================ */
+function renderNotes() {
+  const list = document.getElementById('notesList');
+  if (!state.notes.length) {
+    list.innerHTML = '<p style="color:var(--text-light);font-size:.85rem;">No notes yet. Click "New Note" to start writing.</p>';
+    return;
+  }
+  list.innerHTML = state.notes.map(n => `
+    <div class="note-item ${state.activeNote===n.id?'active':''}" onclick="openNote('${n.id}')">
+      <h4>${n.title || 'Untitled'}</h4>
+      <p>${n.body || ''}</p>
+      <div class="note-date">${formatDate(n.date)}</div>
+    </div>
+  `).join('');
+}
+
+function newNote() {
+  const n = { id: uid(), title: '', body: '', date: todayStr() };
+  state.notes.unshift(n);
+  state.activeNote = n.id;
+  save(); renderNotes();
+  document.getElementById('noteTitle').value = '';
+  document.getElementById('noteBody').value = '';
+  document.getElementById('noteTitle').focus();
+}
+
+function openNote(id) {
+  state.activeNote = id;
+  const n = state.notes.find(n => n.id === id);
+  if (n) {
+    document.getElementById('noteTitle').value = n.title;
+    document.getElementById('noteBody').value = n.body;
+  }
+  renderNotes();
+}
+
+function saveNote() {
+  if (!state.activeNote) { showToast('Create a new note first', 'warning'); return; }
+  const n = state.notes.find(n => n.id === state.activeNote);
+  if (n) {
+    n.title = document.getElementById('noteTitle').value.trim() || 'Untitled';
+    n.body = document.getElementById('noteBody').value.trim();
+    n.date = todayStr();
+  }
+  save(); renderNotes();
+  showToast('Note saved! 📝', 'success');
+}
+
+function deleteNote() {
+  if (!state.activeNote) return;
+  state.notes = state.notes.filter(n => n.id !== state.activeNote);
+  state.activeNote = null;
+  document.getElementById('noteTitle').value = '';
+  document.getElementById('noteBody').value = '';
+  save(); renderNotes();
+  showToast('Note deleted', 'info');
+}
+
+/* ============================================================
+   ECO SCORE
+   ============================================================ */
+const ecoActions = [
+  { id: 'reusable_bag', label: 'Used reusable bag', icon: 'fa-bag-shopping', points: 10 },
+  { id: 'no_plastic', label: 'Avoided single-use plastic', icon: 'fa-bottle-water', points: 15 },
+  { id: 'public_transport', label: 'Used public transport', icon: 'fa-bus', points: 20 },
+  { id: 'plant_based', label: 'Ate plant-based meal', icon: 'fa-carrot', points: 12 },
+  { id: 'recycled', label: 'Recycled waste', icon: 'fa-recycle', points: 10 },
+  { id: 'short_shower', label: 'Took a short shower', icon: 'fa-shower', points: 8 },
+  { id: 'lights_off', label: 'Turned off unused lights', icon: 'fa-lightbulb', points: 5 },
+  { id: 'walked', label: 'Walked instead of driving', icon: 'fa-person-walking', points: 18 }
+];
+
+const ecoTips = [
+  'Carry a reusable water bottle to reduce plastic waste.',
+  'Switch to LED bulbs — they use 75% less energy.',
+  'Try a "Meatless Monday" to reduce your carbon footprint.',
+  'Unplug chargers when not in use to save phantom energy.',
+  'Shop second-hand before buying new clothing.',
+  'Compost food scraps to reduce landfill waste.',
+  'Use cold water for laundry — it saves energy and is gentler on clothes.',
+  'Plant herbs at home — even a small pot makes a difference.'
+];
+
+function renderEco() {
+  const grid = document.getElementById('ecoActionsGrid');
+  grid.innerHTML = ecoActions.map(a => {
+    const done = !!state.eco.actions[a.id];
+    return `
+      <div class="eco-action ${done?'done':''}" onclick="toggleEcoAction('${a.id}')">
+        <i class="fa-solid ${a.icon}"></i>
+        <div>
+          <div class="eco-action-text">${a.label}</div>
+          <div style="font-size:.75rem;color:var(--text-light);">+${a.points} pts</div>
+        </div>
+        ${done ? '<i class="fa-solid fa-circle-check" style="margin-left:auto;color:var(--green-dark);"></i>' : ''}
+      </div>
+    `;
+  }).join('');
+
+  const score = ecoActions.filter(a => state.eco.actions[a.id]).reduce((s,a) => s + a.points, 0);
+  const maxScore = ecoActions.reduce((s,a) => s + a.points, 0);
+  document.getElementById('ecoScoreNum').textContent = score;
+  document.getElementById('ecoScoreFill').style.width = Math.round((score/maxScore)*100) + '%';
+
+  const tipsEl = document.getElementById('ecoTips');
+  tipsEl.innerHTML = ecoTips.map(tip => `
+    <div class="eco-tip">
+      <i class="fa-solid fa-leaf"></i>
+      <p>${tip}</p>
+    </div>
+  `).join('');
+}
+
+function toggleEcoAction(id) {
+  state.eco.actions[id] = !state.eco.actions[id];
+  save(); renderEco();
+  showToast(state.eco.actions[id] ? 'Eco action logged! 🌱' : 'Action removed', 'success');
+}
+
+/* ============================================================
+   PROFILE
+   ============================================================ */
+const themes = [
+  { name: 'lavender', color: '#9b7fd4' },
+  { name: 'pink', color: '#e07a9a' },
+  { name: 'green', color: '#6db56a' },
+  { name: 'blue', color: '#5b9bd5' },
+  { name: 'peach', color: '#e8956d' }
+];
+
+function renderProfile() {
+  updateUserUI();
+  const swatches = document.getElementById('themeSwatches');
+  swatches.innerHTML = themes.map(t => `
+    <div class="theme-swatch ${state.user.theme===t.name?'active':''}"
+         style="background:${t.color};"
+         onclick="setTheme('${t.name}','${t.color}')"
+         title="${t.name}"></div>
+  `).join('');
+}
+
+function setTheme(name, color) {
+  state.user.theme = name;
+  document.documentElement.style.setProperty('--lavender-dark', color);
+  save(); renderProfile();
+  showToast(`Theme updated to ${name}! 🎨`, 'success');
+}
+
+function saveProfile() {
+  state.user.name = document.getElementById('profileNameInput').value.trim() || state.user.name;
+  state.user.email = document.getElementById('profileEmailInput').value.trim() || state.user.email;
+  save(); updateUserUI();
+  showToast('Profile saved! 💜', 'success');
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDate(str) {
+  if (!str) return '';
+  const [y,m,d] = str.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[parseInt(m)-1]} ${parseInt(d)}, ${y}`;
+}
+
+/* ============================================================
+   INIT ON LOAD
+   ============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  // Set today's date default on task input
+  document.getElementById('taskDate').value = todayStr();
+  document.getElementById('evDate').value = todayStr();
+
+  // Check if user was remembered
+  const saved = localStorage.getItem('herflow_state');
+  if (saved) {
+    try {
+      const s = JSON.parse(saved);
+      if (s.user && s.user.name) {
+        state.user = s.user;
+        showApp();
+        return;
+      }
+    } catch(e) {}
+  }
+  // Otherwise show login
+  document.getElementById('loginPage').classList.add('active');
+});
+</script>
+</html>
